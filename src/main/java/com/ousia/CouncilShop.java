@@ -42,6 +42,10 @@ public class CouncilShop {
             return false;
         }
         player.addEssence(item.getSellPrice() * amount);
+        if (id.equals(player.getEquipped())
+                && player.getInventory().getQuantity(id) == 0) {
+            player.unequip();
+        }
         return true;
     }
 }

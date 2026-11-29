@@ -1,5 +1,6 @@
 package com.ousia;
 
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -57,7 +58,7 @@ public class Inventory {
     }
 
     public Map<String, Integer> getItems() {
-        return quantities;
+        return Collections.unmodifiableMap(new LinkedHashMap<>(quantities));
     }
 
     public void clear() {

@@ -78,7 +78,10 @@ public class Player {
 
     public int getTotalPower() {
         Item item = Items.get(equipped);
-        return (item == null ? 0 : item.getPower()) + upgradeLevel;
+        if (item == null || inventory.getQuantity(equipped) == 0) {
+            return 0;
+        }
+        return item.getPower() + upgradeLevel;
     }
 
     public void setEssence(int amount) {

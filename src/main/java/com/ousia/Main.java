@@ -19,7 +19,6 @@ public class Main {
             printStatus();
             System.out.println(
                 "\n1 - Inventário"
-                + "\n2 - Derrotar Corrompidos (simular)"
                 + "\n3 - Usar Poção Vital"
                 + "\n4 - Equipar/desequipar"
                 + "\n5 - Loja do Conselho"
@@ -30,7 +29,6 @@ public class Main {
 
             switch (readInt("Escolha: ")) {
                 case 1 -> PLAYER.getInventory().print();
-                case 2 -> defeatCorrupted();
                 case 3 -> usePotion();
                 case 4 -> equipmentMenu();
                 case 5 -> shopMenu();
@@ -64,28 +62,6 @@ public class Main {
             PLAYER.getEssence(),
             equipmentName,
             PLAYER.getTotalPower());
-    }
-
-    private static void defeatCorrupted() {
-        int reward = 20 + (int) (Math.random() * 21);
-        PLAYER.addEssence(reward);
-        System.out.println("Corrompido derrotado! +" + reward + " Essências.");
-        collect("fragmento", 1 + (int) (Math.random() * 3));
-        if (Math.random() < 0.35) {
-            collect("pocao", 1);
-        }
-        if (Math.random() < 0.12) {
-            collect("cristal", 1);
-        }
-    }
-
-    private static void collect(String id, int amount) {
-        Item item = Items.get(id);
-        if (item != null && PLAYER.getInventory().add(id, amount)) {
-            System.out.println("Coletado: " + item.getName() + " x" + amount);
-        } else {
-            System.out.println("Inventário cheio! Não foi possível coletar o item.");
-        }
     }
 
     private static void usePotion() {
