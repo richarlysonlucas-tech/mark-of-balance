@@ -1,0 +1,7 @@
+out/
+fontes.txt
+*.class
+.idea/
+.vscode/
+*.iml
+data/
