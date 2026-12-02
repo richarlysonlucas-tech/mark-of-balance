@@ -3,73 +3,520 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-    <title>Mark of Balance - Teste de Áudio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mark of Balance - Audio Control Center</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background: #141414;
-            color: white;
+            background: #0d1117;
+            color: #ffffff;
             font-family: Arial, sans-serif;
             text-align: center;
-            padding: 30px;
+            padding: 25px;
+            margin: 0;
+        }
+
+        h1 {
+            color: #58a6ff;
+            letter-spacing: 4px;
+        }
+
+        h2 {
+            color: #a0a0a0;
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .panel {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .panel h3 {
+            color: #58a6ff;
+            margin-top: 0;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
         }
 
         button {
-            background: #303030;
+            background: #21262d;
             color: white;
-            border: 1px solid #666;
+            border: 1px solid #484f58;
             padding: 15px;
-            margin: 8px;
             border-radius: 8px;
             cursor: pointer;
+            transition: 0.2s;
         }
 
         button:hover {
-            background: #236b42;
+            background: #238636;
+            border-color: #3fb950;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .stop:hover {
+            background: #b62324;
+            border-color: #f85149;
+        }
+
+        .volume {
+            margin: 20px 0;
+        }
+
+        input[type="range"] {
+            width: 80%;
+            max-width: 400px;
+            accent-color: #58a6ff;
+        }
+
+        .monitor {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .metric {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .metric strong {
+            display: block;
+            color: #3fb950;
+            font-size: 30px;
+            margin-top: 10px;
+        }
+
+        #status {
+            color: #58a6ff;
+            font-weight: bold;
+        }
+
+        #log {
+            background: #0d1117;
+            color: #3fb950;
+            padding: 15px;
+            text-align: left;
+            height: 160px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        footer {
+            color: #8b949e;
+            font-size: 12px;
+            padding: 20px;
         }
     </style>
 </head>
 
 <body>
+
+<div class="container">
+
     <h1>MARK OF BALANCE</h1>
-    <h2>Teste de Efeitos Sonoros</h2>
+    <h2>AUDIO CONTROL CENTER | QA SYSTEM</h2>
 
-    <button onclick="testar('zombie')">🧟 Zombie</button>
-    <button onclick="testar('golem')">🪨 Golem</button>
-    <button onclick="testar('magic')">✨ Magic</button>
-    <button onclick="testar('regeneration')">💚 Regeneration</button>
-    <button onclick="testar('killEnemy')">⚔️ Kill Enemy</button>
-    <button onclick="testar('gameOver')">💀 Game Over</button>
+    <!-- Monitoramento -->
 
-<button onclick="testar('sword')">⚔️ Espada</button>
-<button onclick="testar('walking')">👣 Andando</button>
-<button onclick="testar('collect')">🎁 Coletar</button>
-<button onclick="testar('interface')">🖱️ Interface</button>
-<button onclick="testarMusica()">🎵 Música</button>
-<button onclick="pararMusica()">⏹️ Parar Música</button>
+    <section class="panel">
+        <h3>Monitoramento do Sistema</h3>
 
-    <p id="status">Clique em um botão para testar.</p>
+        <div class="monitor">
 
-    <script type="module">
-        import AudioManager from "./js/audio/AudioManager.js";
+            <div class="metric">
+                Efeitos registrados
+                <strong id="totalSounds">0</strong>
+            </div>
 
-        const audio = new AudioManager();
+            <div class="metric">
+                Sons ativos
+                <strong id="activeSounds">0</strong>
+            </div>
 
-window.testarMusica = function() {
-    audio.playMusic("assets/audio/music/music.mp3");
-};
+            <div class="metric">
+                Limite simultâneo
+                <strong id="soundLimit">8</strong>
+            </div>
 
-window.pararMusica = function() {
-    audio.stopMusic();
-};
+            <div class="metric">
+                Música
+                <strong id="musicStatus">OFF</strong>
+            </div>
 
-        window.testar = function(nome) {
-            audio.playSound(nome);
-            document.getElementById("status").textContent =
-                "Testando áudio: " + nome;
-        };
-    </script>
+        </div>
+
+        <p id="status">Sistema inicializado.</p>
+    </section>
+
+    <!-- Inimigos -->
+
+    <section class="panel">
+        <h3>👹 Inimigos</h3>
+
+        <div class="buttons">
+
+            <button onclick="testar('zombie')">
+                Zumbi
+            </button>
+
+            <button onclick="testar('golem')">
+                Golem
+            </button>
+
+            <button onclick="testar('enemy')">
+                Inimigo Genérico
+            </button>
+
+            <button onclick="testar('monkBasic')">
+                Monge - Básico
+            </button>
+
+            <button onclick="testar('monkHeavy')">
+                Monge - Pesado
+            </button>
+
+            <button onclick="testar('monkSpecial')">
+                Monge - Especial
+            </button>
+
+            <button onclick="testar('miniGolem')">
+                Mini Golem
+            </button>
+
+            <button onclick="testar('skeleton')">
+                Esqueleto
+            </button>
+
+            <button onclick="testar('iceWolfHowl')">
+                Lobo de Gelo - Uivo
+            </button>
+
+            <button onclick="testar('iceWolfBasic')">
+                Lobo de Gelo - Ataque
+            </button>
+
+            <button onclick="testar('sentinel')">
+                Sentinela de Gelo
+            </button>
+
+            <button onclick="testar('blacksmithBoss')">
+                Ferreiro Boss
+            </button>
+
+        </div>
+    </section>
+
+    <!-- Armas -->
+
+    <section class="panel">
+        <h3>⚔️ Armas do Jogador</h3>
+
+        <div class="buttons">
+
+            <button onclick="testar('sword')">
+                Espada
+            </button>
+
+            <button onclick="testar('bow')">
+                Arco
+            </button>
+
+            <button onclick="testar('staff')">
+                Cajado
+            </button>
+
+        </div>
+    </section>
+
+    <!-- Efeitos gerais -->
+
+    <section class="panel">
+        <h3>✨ Efeitos Gerais</h3>
+
+        <div class="buttons">
+
+            <button onclick="testar('magic')">
+                Magia
+            </button>
+
+            <button onclick="testar('regeneration')">
+                Regeneração
+            </button>
+
+            <button onclick="testar('killEnemy')">
+                Eliminar Inimigo
+            </button>
+
+            <button onclick="testar('gameOver')">
+                Game Over
+            </button>
+
+            <button onclick="testar('walking')">
+                Passos
+            </button>
+
+            <button onclick="testar('collect')">
+                Coletar
+            </button>
+
+            <button onclick="testar('interface')">
+                Interface
+            </button>
+
+        </div>
+    </section>
+
+    <!-- Música -->
+
+    <section class="panel">
+        <h3>🎵 Trilha Sonora</h3>
+
+        <div class="buttons">
+
+            <button onclick="testarMusica()">
+                Reproduzir Música
+            </button>
+
+            <button class="stop" onclick="pararMusica()">
+                Parar Música
+            </button>
+
+        </div>
+    </section>
+
+    <!-- Volume -->
+
+    <section class="panel">
+        <h3>🔊 Controle de Volume</h3>
+
+        <div class="volume">
+
+            <label>
+                Volume Geral:
+                <span id="masterValue">70%</span>
+            </label>
+
+            <br>
+
+            <input type="range"
+                   min="0"
+                   max="100"
+                   value="70"
+                   oninput="alterarVolume('master', this.value)">
+        </div>
+
+        <div class="volume">
+
+            <label>
+                Efeitos Sonoros:
+                <span id="sfxValue">80%</span>
+            </label>
+
+            <br>
+
+            <input type="range"
+                   min="0"
+                   max="100"
+                   value="80"
+                   oninput="alterarVolume('sfx', this.value)">
+        </div>
+
+        <div class="volume">
+
+            <label>
+                Música:
+                <span id="musicValue">50%</span>
+            </label>
+
+            <br>
+
+            <input type="range"
+                   min="0"
+                   max="100"
+                   value="50"
+                   oninput="alterarVolume('music', this.value)">
+        </div>
+
+    </section>
+
+    <!-- Registro -->
+
+    <section class="panel">
+        <h3>📋 Registro de Atividades</h3>
+
+        <div id="log"></div>
+
+        <br>
+
+        <button onclick="limparLog()">
+            Limpar Registro
+        </button>
+    </section>
+
+    <footer>
+        MARK OF BALANCE | AUDIO ENGINE | QUALITY ASSURANCE
+    </footer>
+
+</div>
+
+<script type="module">
+
+    import AudioManager from "./js/audio/AudioManager.js";
+
+    const audio = new AudioManager();
+
+    const status = document.getElementById("status");
+    const log = document.getElementById("log");
+
+    document.getElementById("totalSounds").textContent =
+        Object.keys(audio.sounds).length;
+
+    document.getElementById("soundLimit").textContent =
+        audio.maxConcurrentSounds;
+
+    function registrar(mensagem) {
+
+        const horario = new Date().toLocaleTimeString();
+
+        const linha = document.createElement("div");
+
+        linha.textContent = `[${horario}] ${mensagem}`;
+
+        log.appendChild(linha);
+
+        // Evita crescimento ilimitado do registro
+        while (log.children.length > 100) {
+            log.firstElementChild.remove();
+        }
+
+        log.scrollTop = log.scrollHeight;
+    }
+
+    window.testar = function(nome) {
+
+        if (!audio.sounds[nome]) {
+            status.textContent = "Áudio não encontrado: " + nome;
+            registrar("ERRO: " + nome);
+            return;
+        }
+
+        if (audio.activeSounds.size >= audio.maxConcurrentSounds) {
+            status.textContent = "Limite de sons atingido.";
+            registrar("LIMITE: reprodução bloqueada.");
+            return;
+        }
+
+        audio.playSound(nome);
+
+        status.textContent = "Testando: " + nome;
+
+        registrar("Reprodução solicitada: " + nome);
+    };
+
+    window.testarMusica = function() {
+
+        audio.playMusic("assets/audio/music/music.mp3");
+
+        status.textContent = "Reprodução da música solicitada.";
+
+        registrar("Música solicitada.");
+    };
+
+    window.pararMusica = function() {
+
+        audio.stopMusic();
+
+        status.textContent = "Música interrompida.";
+
+        registrar("Música interrompida.");
+    };
+
+    window.alterarVolume = function(tipo, valor) {
+
+        const volume = Number(valor) / 100;
+
+        if (tipo === "master") {
+
+            audio.setMasterVolume(volume);
+
+            document.getElementById("masterValue").textContent =
+                valor + "%";
+        }
+
+        if (tipo === "sfx") {
+
+            audio.setSfxVolume(volume);
+
+            document.getElementById("sfxValue").textContent =
+                valor + "%";
+        }
+
+        if (tipo === "music") {
+
+            audio.setMusicVolume(volume);
+
+            document.getElementById("musicValue").textContent =
+                valor + "%";
+        }
+    };
+
+    window.limparLog = function() {
+
+        log.replaceChildren();
+
+        registrar("Registro limpo.");
+    };
+
+    // Monitoramento em tempo real
+
+    function atualizarMonitor() {
+
+        document.getElementById("activeSounds").textContent =
+            audio.activeSounds.size;
+
+        const musicaAtiva =
+            audio.music &&
+            !audio.music.paused &&
+            !audio.music.ended &&
+            audio.music.readyState >= 2;
+
+        document.getElementById("musicStatus").textContent =
+            musicaAtiva ? "ON" : "OFF";
+    }
+
+    atualizarMonitor();
+
+    setInterval(atualizarMonitor, 250);
+
+    registrar("AudioManager inicializado.");
+    registrar(Object.keys(audio.sounds).length + " efeitos registrados.");
+    registrar("Sistema pronto para testes.");
+
+</script>
+
 </body>
 </html>
