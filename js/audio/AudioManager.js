@@ -19,7 +19,8 @@ this.maxConcurrentSounds = 8;
     this.loadSound("gameOver", "assets/audio/game over/game over.mp3");
    
 this.loadSound("sword", "assets/audio/combat/combat.mp3");
-
+this.loadSound("bow", "assets/audio/bow/bow.mp3");
+this.loadSound("staff", "assets/audio/staff/staff.mp3");
 this.loadSound("walking", "assets/audio/footsteps/footsteps.mp3");
 
 this.loadSound("collect", "assets/audio/rewards/rewards.mp3");
