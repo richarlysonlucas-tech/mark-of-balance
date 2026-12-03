@@ -9,10 +9,7 @@ export class SaveSystem {
 
   save(player) {
     const data = {
-      x: player.x,
-      y: player.y,
-      direction: player.direction,
-      stats: { ...player.stats },
+      ...player.toDTO(),
       savedAt: new Date().toISOString(),
     };
 
@@ -24,7 +21,12 @@ export class SaveSystem {
     if (!raw) return null;
 
     try {
-      return JSON.parse(raw);
+      const data = JSON.parse(raw);
+      if (data && !data.baseStats && data.stats?.base) {
+        data.baseStats = data.stats.base;
+        data.modifiers = data.stats.modifiers || [];
+      }
+      return data;
     } catch {
       return null;
     }

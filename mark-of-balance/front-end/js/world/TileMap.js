@@ -11,11 +11,12 @@ export class TileMap {
     this.pixelHeight = this.rows * this.tileSize;
     this.tilesetCols = Math.floor(tilesetImage.width / this.tileSize);
 
-    // Guarda todas as camadas de blocos, colisões, portais e spawns
     this.tileLayers = [];
     this.collisionBoxes = [];
     this.portals = [];
     this.enemySpawns = [];
+    this.enemyAreasByType = {};
+    this.npcs = []; // retângulos da camada "npc"
 
     for (const layer of mapData.layers) {
       if (layer.type === 'tilelayer' && layer.visible) {
@@ -23,20 +24,35 @@ export class TileMap {
       } else if (layer.type === 'objectgroup') {
         const layerName = (layer.name || '').trim();
         const layerNameLower = layerName.toLowerCase();
+        const ox = layer.offsetx || 0;
+        const oy = layer.offsety || 0;
 
-        if (layerName === 'Colisoes') {
-          for (const obj of layer.objects) {
-            if (obj.width > 0 && obj.height > 0) {
+        if (layerNameLower === 'colisoes') {
+          for (const obj of layer.objects || []) {
+            if ((obj.width || 0) > 0 && (obj.height || 0) > 0) {
               this.collisionBoxes.push({
-                x: obj.x,
-                y: obj.y,
+                x: (obj.x || 0) + ox,
+                y: (obj.y || 0) + oy,
                 width: obj.width,
                 height: obj.height,
               });
             }
           }
+        } else if (layerNameLower === 'npc' || layerNameLower === 'npcs') {
+          for (const obj of layer.objects || []) {
+            if ((obj.width || 0) > 0 && (obj.height || 0) > 0) {
+              const rect = {
+                x: (obj.x || 0) + ox,
+                y: (obj.y || 0) + oy,
+                width: obj.width,
+                height: obj.height,
+              };
+              this.npcs.push(rect);
+              this.collisionBoxes.push({ ...rect }); // o NPC é sólido
+            }
+          }
         } else if (layerNameLower.startsWith('portal') || layerNameLower === 'portais') {
-          for (const obj of layer.objects) {
+          for (const obj of layer.objects || []) {
             const portalName = layerNameLower.startsWith('portal')
               ? layerNameLower
               : (obj.name || '').trim().toLowerCase();
@@ -44,9 +60,9 @@ export class TileMap {
             if (portalName.startsWith('portal')) {
               const propSaida = obj.properties?.find((p) => p.name === 'direcaoSaida');
               this.portals.push({
-                nome: portalName, // ex: "portal 1", "portal 3", "portal 6"
-                x: obj.x,
-                y: obj.y,
+                nome: portalName,
+                x: (obj.x || 0) + ox,
+                y: (obj.y || 0) + oy,
                 width: obj.width || 16,
                 height: obj.height || 16,
                 direcaoSaida: propSaida ? propSaida.value : null,
@@ -54,21 +70,136 @@ export class TileMap {
             }
           }
         } else if (layerNameLower === 'inimigos' || layerNameLower === 'spawns') {
-          for (const obj of layer.objects) {
+          for (const obj of layer.objects || []) {
+            const nomeObj = obj.name || obj.type || 'Inimigo';
             this.enemySpawns.push({
-              x: obj.x,
-              y: obj.y,
-              name: obj.name || 'Inimigo',
+              x: (obj.x || 0) + ox,
+              y: (obj.y || 0) + oy,
+              name: nomeObj,
+              tipoKey: TileMap.normalizarTipoInimigo(nomeObj),
             });
+          }
+        } else if (
+          layerNameLower.includes('inimigo') ||
+          layerNameLower.includes('hospedeiro') ||
+          layerNameLower.includes('monge') ||
+          layerNameLower.includes('golem') ||
+          layerNameLower.includes('boss') ||
+          layerNameLower.includes('sentinela') ||
+          layerNameLower.includes('esqueleto') ||
+          layerNameLower.includes('lobo')
+        ) {
+          const tipoKey = TileMap.normalizarTipoInimigo(layerNameLower);
+          if (!this.enemyAreasByType[tipoKey]) {
+            this.enemyAreasByType[tipoKey] = [];
+          }
+
+          for (const obj of layer.objects || []) {
+            const area = TileMap.criarAreaDeObjeto(obj, ox, oy, layerName);
+            if (area) {
+              this.enemyAreasByType[tipoKey].push(area);
+            }
           }
         }
       }
     }
   }
 
-  // Checa colisão AABB entre a hitbox do personagem e os retângulos da camada "Colisoes"
+  static normalizarTipoInimigo(nomeCamada) {
+    const clean = (nomeCamada || '').toLowerCase().trim();
+    if (clean.includes('morto vivo') || clean.includes('mortos vivos')) return 'morto_vivo';
+    if (clean.includes('hospedeiro')) return 'hospedeiro_cristalino';
+    if (clean.includes('monge')) return 'monge_corrompido';
+    // O ferreiro vem ANTES do golem: o nome da camada dele também contém "boss".
+    if (clean.includes('ferreiro')) return 'ferreiro_corrompido_boss';
+    if (clean.includes('golem') || clean.includes('boss')) return 'boss_golem_de_pedra';
+    if (clean.includes('sentinela')) return 'sentinela_gelo';
+    if (clean.includes('esqueleto')) return 'esqueleto_congelado';
+    if (clean.includes('lobo')) return 'lobo_geada';
+    return clean.replace(/\s+/g, '_');
+  }
+
+  static criarAreaDeObjeto(obj, ox, oy, layerName) {
+    const baseX = (obj.x || 0) + ox;
+    const baseY = (obj.y || 0) + oy;
+
+    if (Array.isArray(obj.polygon) && obj.polygon.length >= 3) {
+      const pontos = obj.polygon.map((p) => ({
+        x: baseX + p.x,
+        y: baseY + p.y,
+      }));
+      const xs = pontos.map((p) => p.x);
+      const ys = pontos.map((p) => p.y);
+      return {
+        tipo: 'polygon',
+        layerName,
+        pontos,
+        minX: Math.min(...xs),
+        maxX: Math.max(...xs),
+        minY: Math.min(...ys),
+        maxY: Math.max(...ys),
+      };
+    }
+
+    if ((obj.width || 0) > 0 && (obj.height || 0) > 0) {
+      return {
+        tipo: 'rect',
+        layerName,
+        x: baseX,
+        y: baseY,
+        width: obj.width,
+        height: obj.height,
+      };
+    }
+
+    return null;
+  }
+
+  static pontoEmPoligono(px, py, pontos) {
+    let dentro = false;
+    for (let i = 0, j = pontos.length - 1; i < pontos.length; j = i++) {
+      const xi = pontos[i].x;
+      const yi = pontos[i].y;
+      const xj = pontos[j].x;
+      const yj = pontos[j].y;
+
+      const cruza =
+        yi > py !== yj > py &&
+        px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-9) + xi;
+      if (cruza) dentro = !dentro;
+    }
+    return dentro;
+  }
+
+  getEnemyAreas(tipoKey) {
+    return this.enemyAreasByType[tipoKey] || [];
+  }
+
+  isInsideEnemyArea(rect, tipoKey) {
+    const areas = this.getEnemyAreas(tipoKey);
+    if (!areas.length) return true;
+
+    const cantos = [
+      { x: rect.x, y: rect.y },
+      { x: rect.x + rect.width, y: rect.y },
+      { x: rect.x, y: rect.y + rect.height },
+      { x: rect.x + rect.width, y: rect.y + rect.height },
+    ];
+
+    return areas.some((area) => {
+      if (area.tipo === 'rect') {
+        return (
+          rect.x >= area.x &&
+          rect.x + rect.width <= area.x + area.width &&
+          rect.y >= area.y &&
+          rect.y + rect.height <= area.y + area.height
+        );
+      }
+      return cantos.every((c) => TileMap.pontoEmPoligono(c.x, c.y, area.pontos));
+    });
+  }
+
   checkCollision(rect) {
-    // 1. Impede sair das bordas do mapa atual
     if (
       rect.x < 0 ||
       rect.y < 0 ||
@@ -78,7 +209,6 @@ export class TileMap {
       return true;
     }
 
-    // 2. Testa interseção com cada retângulo desenhado na camada "Colisoes"
     for (const box of this.collisionBoxes) {
       const overlapped =
         rect.x < box.x + box.width &&

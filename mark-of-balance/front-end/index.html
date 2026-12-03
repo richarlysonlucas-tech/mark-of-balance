@@ -9,10 +9,12 @@
 <body>
   <div id="game-container">
     <!-- Resolução interna 320x180 (20x11.25 tiles de 16x16) -->
-    <canvas id="game-canvas" width="320" height="180"></canvas>
+    <canvas tabindex="-1" id="game-canvas" width="320" height="180"></canvas>
+    <button id="start-game" type="button" hidden>Novo jogo [Enter]</button>
+    <button id="overwrite-save" type="button" hidden>Sobrescrever Slot 1</button>
   </div>
 
   <!-- type="module" permite usar import/export nativo no navegador -->
-  <script type="module" src="./js/main.js"></script>
+  <script type="module" src="./js/main.js?inicio=2"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ export class ApiClient {
 
   conectar() {
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      return Promise.resolve(true);
+    return Promise.resolve(true);
     }
 
     return new Promise((resolve) => {
@@ -85,8 +85,14 @@ export class ApiClient {
     return this.enviar({ tipo: 'MENU' });
   }
 
-  mover(x, y, areaId = 'FLORESTA_01') {
-    return this.enviar({ tipo: 'MOVER', x, y, areaId });
+  // semEncontro = true: só atualiza a posição no back, sem sortear encontro aleatório.
+  mover(x, y, areaId = 'FLORESTA_01', semEncontro = false) {
+    return this.enviar({ tipo: 'MOVER', x, y, areaId, semEncontro });
+  }
+
+  // O jogador encostou num monstro do mapa: o back inicia a batalha contra ESSE monstro.
+  encontro(inimigoId, nome, nivel = 1) {
+    return this.enviar({ tipo: 'ENCONTRO', inimigoId, nome, nivel });
   }
 
   agir(acao) {
@@ -117,11 +123,16 @@ export class ApiClient {
     return this.enviar({ tipo: 'PURIFICAR' });
   }
 
+  sincronizarXp(xpTotal) {
+    return this.enviar({ tipo: 'PROGRESSAO', xpTotal });
+  }
+
   salvar(slot = 1) {
     return this.enviar({ tipo: 'SALVAR', slot });
   }
 
-  carregar(slot = 1) {
-    return this.enviar({ tipo: 'CARREGAR', slot });
+  // curar = true: depois de carregar, o herói volta com a vida cheia (renascer após morrer).
+  carregar(slot = 1, curar = false) {
+    return this.enviar({ tipo: 'CARREGAR', slot, curar });
   }
 }

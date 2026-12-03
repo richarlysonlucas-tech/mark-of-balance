@@ -4,6 +4,7 @@ export class InputHandler {
     this.justPressed = new Set();
 
     window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
       const k = e.key.toLowerCase();
       if (!this.keys.has(k)) {
         this.justPressed.add(k);
@@ -14,7 +15,6 @@ export class InputHandler {
     window.addEventListener('keyup', (e) => {
       const k = e.key.toLowerCase();
       this.keys.delete(k);
-      this.justPressed.delete(k);
     });
 
     window.addEventListener('blur', () => {
@@ -35,6 +35,10 @@ export class InputHandler {
       return true;
     }
     return false;
+  }
+
+  endFrame() {
+    this.justPressed.clear();
   }
 
   getMovementAxis() {

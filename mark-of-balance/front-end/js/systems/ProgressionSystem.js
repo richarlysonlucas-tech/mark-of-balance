@@ -42,6 +42,11 @@ export class StatSheet {
   }
 }
 
+// XP necessário para sair deste nível (curva: 100 * nivel ^ 1.5). Também serve de base para o XP dos inimigos.
+export function xpParaSubirDoNivel(nivel) {
+  return Math.round(100 * Math.pow(nivel, 1.5));
+}
+
 export class Progression {
   constructor(nivelInicial = 1, nivelMaximo = 50) {
     this.nivel = nivelInicial;
@@ -53,7 +58,7 @@ export class Progression {
   // Mesma curva polinomial do ExperienceCurve.java: 100 * nivel ^ 1.5
   xpParaProximoNivel() {
     if (this.nivel >= this.nivelMaximo) return 0;
-    return Math.round(100 * Math.pow(this.nivel, 1.5));
+    return xpParaSubirDoNivel(this.nivel);
   }
 
   addXp(quantidade) {
