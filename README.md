@@ -47,10 +47,10 @@ Este projeto ganha vida graças ao talento e à dedicação da nossa equipe.
 | | | |
 | :--- | :--- | :--- |
 | 🛡️ Antony Alexandre | 🛡️ Arthur Vital | 🛡️ Daniel Veiga |
-| 🛡️ Guilherme Nunes | 🛡️ João Carlos Lopes | 🛡️ Jorge Henrique |
+| 🛡️ João Carlos Lopes | 🛡️ Jorge Henrique | 🛡️ Lucas Kemuel |
 | 🛡️ Mateus José S. | 🛡️ Pedro Lucas Domingos | 🛡️ Richarlyson Lucas |
 | 🛡️ Victor Hugo | 🛡️ Vitor Gabriel De Souza | 🛡️ Walter Rangel S. Neto |
-| 🛡️ Lucas Kemuel | | |
+|  | | |
 
 ---
 
