@@ -7,7 +7,7 @@ export class ApiClient {
 
     this.wsUrl = isLocal
       ? 'ws://127.0.0.1:8080'
-      : null;
+      : 'wss://mark-of-balance-java.onrender.com';
 
     this.ws = null;
     this.conectado = false;
