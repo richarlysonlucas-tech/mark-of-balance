@@ -34,8 +34,13 @@ public class ServidorIntegrado {
 
         OrquestradorDoJogo jogo = criarJogo(saves, new Random());
 
-        ServidorWebSocket servidor = new ServidorWebSocket(InetAddress.getLoopbackAddress(), porta,
+        InetAddress endereco = InetAddress.getByName(
+            System.getenv().getOrDefault("BIND_HOST", "127.0.0.1")
+        );
+        ServidorWebSocket servidor = new ServidorWebSocket(endereco, porta,
             new ProtocoloDoJogo(jogo)::processar);
+        servidor.permitirOrigem(System.getenv("GAME_ORIGIN"));
+
         try {
             int usada = servidor.iniciar();
             System.out.println("Servidor integrado no ar: ws://127.0.0.1:" + usada);
